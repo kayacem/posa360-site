@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Posa 360 — Admin</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/logo-posa360-icon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cem/style.css">
+</head>
+<body>
+  <section id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <img class="mark" src="/logo-posa360-icon.png" alt="Posa 360" width="48" height="48">
+      <h1>Posa 360</h1>
+      <p>Yalnızca senin için.</p>
+      <label>Kullanıcı <input id="loginUser" name="user" autocomplete="username" required></label>
+      <label>Şifre <input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
+      <label>Authenticator kodu <input id="loginOtp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+      <p class="error" id="loginError"></p>
+      <button class="btn full" type="submit">Giriş</button>
+    </form>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <a class="brand" href="/cem/">
+        <img class="mark" src="/logo-posa360-icon.png" alt="Posa 360" width="42" height="42">
+        <div><strong>Posa 360</strong><small>Ana admin</small></div>
+      </a>
+      <nav>
+        <button class="nav-btn active" data-view="ozet">Özet</button>
+        <button class="nav-btn" data-view="adisyon">Adisyon</button>
+        <button class="nav-btn" data-view="randevu">Randevu</button>
+        <button class="nav-btn" data-view="yonet">Yönet</button>
+        <button class="nav-btn" data-view="ajans">Ajans</button>
+        <button class="nav-btn" data-view="otel">Konaklama</button>
+        <button class="nav-btn" data-view="menu">QR Menü</button>
+        <button class="nav-btn" data-view="odemeler">Ödemeler</button>
+        <button class="nav-btn" data-view="seo">SEO</button>
+      </nav>
+      <div class="sidebar-foot">
+        <button type="button" id="logoutBtn" class="ghost">Çıkış</button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="top">
+        <div>
+          <p class="welcome">Hoş geldin, Cem 👋</p>
+          <h1 id="viewTitle">Özet</h1>
+        </div>
+        <input id="search" class="search" placeholder="İsim, e-posta, telefon…">
+      </header>
+      <div id="content"></div>
+    </div>
+  </div>
+  <script src="/cem/app.js?v=20260831b"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+main.blog-wrap {
+  width: 100%;
+  max-width: 820px;
+  min-width: auto;
+  align-self: center;
+}
+.blog-wrap .lead { margin: 12px 0 28px; color: var(--muted); font-size: 18px; }
+.blog-wrap .muted { color: var(--muted); font-weight: 600; margin: 8px 0 22px; }
+.blog-grid { display: grid; gap: 12px; }
+.blog-card {
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 22px;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.blog-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(85, 64, 215, .28);
+  box-shadow: var(--shadow);
+}
+.blog-card small {
+  color: var(--purple);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.blog-card h2 { font-size: 22px; margin: 8px 0 8px; letter-spacing: -.02em; }
+.blog-card p { color: var(--muted); line-height: 1.45; }
+.prose p { color: var(--navy); line-height: 1.65; margin-bottom: 14px; }
+.prose h2 {
+  font-size: 22px;
+  letter-spacing: -.02em;
+  margin: 28px 0 10px;
+  line-height: 1.25;
+}
+.back { margin-top: 28px; font-weight: 700; }
+.back a { color: var(--purple); }

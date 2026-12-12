@@ -1,0 +1,16 @@
+.wa-support {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60;
+  display: flex; align-items: center; gap: 10px;
+  background: #1faf55; color: #fff !important; font-weight: 800; font-size: 14px;
+  padding: 12px 18px 12px 12px; border-radius: 999px;
+  box-shadow: 0 14px 34px rgba(18, 140, 70, .4);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.wa-support svg { width: 28px; height: 28px; display: block; flex-shrink: 0; }
+.wa-support span { line-height: 1.15; }
+.wa-support small { display: block; font-size: 11px; font-weight: 700; opacity: .92; margin-top: 2px; }
+.wa-support:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(18, 140, 70, .5); }
+@media (max-width: 640px) {
+  .wa-support span { display: none; }
+  .wa-support { padding: 14px; right: 16px; bottom: 16px; }
+}

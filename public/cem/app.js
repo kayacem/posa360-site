@@ -1,7 +1,7 @@
-const state = { view: 'ozet', q: '', overview: null, customers: [], payments: [], seo: null };
+const state = { view: 'ozet', q: '', overview: null, customers: [], payments: [], seo: null, leads: [] };
 const TITLES = {
   ozet: 'Özet', adisyon: 'Adisyon', randevu: 'Randevu', yonet: 'Yönet',
-  ajans: 'Ajans', otel: 'Konaklama', menu: 'QR Menü', odemeler: 'Ödemeler', seo: 'SEO',
+  ajans: 'Ajans', otel: 'Konaklama', menu: 'QR Menü', odemeler: 'Ödemeler', basvurular: 'Başvurular', seo: 'SEO',
 };
 
 function money(n) {
@@ -116,6 +116,27 @@ function paymentTable(list) {
       <td><strong>${money(p.amount)}</strong></td>
       <td>${p.has_invoice ? `<span class="badge ok">${monthLabel(p.invoice_month)}</span>` : '<span class="muted">Yok</span>'}</td>
       <td>${canInvoice(p) ? `<button class="btn small ghost" data-pay="${p.product}" data-id="${p.id}">Detay</button>` : '<span class="muted">—</span>'}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const LEAD_STATUS = { yeni: 'Yeni', arandi: 'Arandı', kapandi: 'Kapandı' };
+function leadTable(list) {
+  const q = state.q.trim().toLocaleLowerCase('tr-TR');
+  const rows = list.filter((l) => !q || [l.ref, l.name, l.company, l.email, l.phone, l.planLabel]
+    .filter(Boolean).join(' ').toLocaleLowerCase('tr-TR').includes(q));
+  if (!rows.length) return '<div class="table-card"><p class="muted">Başvuru yok.</p></div>';
+  return `<div class="table-card"><table>
+    <thead><tr><th>Tarih</th><th>Paket</th><th>Kişi</th><th>İletişim</th><th>Durum</th></tr></thead>
+    <tbody>${rows.map((l) => `<tr>
+      <td>${when(l.created_at)}<br><small class="muted">${esc(l.ref)}</small></td>
+      <td>${esc(l.planLabel)}${l.plan === 'gecis' || l.plan === 'mobil' ? '' : `<br><small class="muted">${l.billing === 'yearly' ? 'yıllık' : 'aylık'}</small>`}</td>
+      <td><strong>${esc(l.name)}</strong>${l.company ? `<br><small class="muted">${esc(l.company)}</small>` : ''}</td>
+      <td><a href="mailto:${esc(l.email)}">${esc(l.email)}</a><br><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></td>
+      <td><select data-lead="${esc(l.id)}">${Object.entries(LEAD_STATUS).map(([k, v]) => `<option value="${k}" ${k === l.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
     </tr>`).join('')}</tbody>
   </table></div>`;
 }
@@ -329,6 +350,21 @@ function render() {
     renderSeo(box);
     return;
   }
+  if (state.view === 'basvurular') {
+    box.innerHTML = leadTable(state.leads);
+    box.querySelectorAll('[data-lead]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        sel.disabled = true;
+        try {
+          await api(`/cem/api/basvurular/${sel.dataset.lead}`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+          const row = state.leads.find((l) => String(l.id) === sel.dataset.lead);
+          if (row) row.status = sel.value;
+        } catch (e) { alert(e.message); }
+        sel.disabled = false;
+      });
+    });
+    return;
+  }
   box.innerHTML = customerTable(state.customers);
   bindCustomerActions(box);
 }
@@ -388,6 +424,7 @@ async function showView(name) {
     if (name === 'ozet') state.overview = await api('/cem/api/overview');
     else if (name === 'odemeler') state.payments = (await api('/cem/api/payments')).payments;
     else if (name === 'seo') state.seo = await api('/cem/api/seo');
+    else if (name === 'basvurular') state.leads = (await api('/cem/api/basvurular')).leads;
     else state.customers = (await api(`/cem/api/customers?product=${name}`)).customers;
     render();
   } catch (e) {

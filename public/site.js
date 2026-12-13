@@ -289,7 +289,7 @@
     otel: ['Posa Konaklama', 'https://otel.posa360.com', 'Oda durumu, rezervasyon, giriş-çıkış ve ev idaresi tek ekranda.', '#0a8bff', '#6b3cff'],
     yonet: ['Posa Yönet', 'https://yonet.posa360.com', 'Müşteri, satış, stok ve kasa aynı panelde.', '#2f6bff', '#7b3fe4'],
     ajans: ['Posa Ajans', 'https://ajans.posa360.com', 'Meta ve Google kampanyaları kurala bağlı; rapor ve fatura kendi yürür.', '#5a3df0', '#8a3fe0'],
-    eticaret: ['Posa E-ticaret', 'https://eticaret.posa360.com', 'Kendi alan adınızla online mağaza: ürün, sipariş, ödeme ve iade tek panelde.', '#0a8bff', '#7b3fe4']
+    eticaret: ['Posa E-ticaret', 'https://posa360.com/eticaret', 'Kendi alan adınızla online mağaza: ürün, sipariş, ödeme ve iade tek panelde.', '#0a8bff', '#7b3fe4']
   };
   var SECT = { restoran: 'adisyon', salon: 'randevu', otel: 'otel', ajans: 'ajans', sirket: 'yonet', butik: 'eticaret' };
   $$('[data-quiz]').forEach(function (qz) {
@@ -361,6 +361,8 @@
       });
     }
     function pick(slug) {
+      // Ücretsiz paket formsuz: kayıt sayfasında mağaza hemen açılır (ad.posa360.com).
+      if (slug === 'ucretsiz') { location.href = 'https://kayit.posa360.com'; return; }
       if (!names[slug]) slug = 'baslangic';
       planInput.value = slug;
       planAdi.textContent = names[slug];
@@ -404,7 +406,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       status.textContent = 'Gönderiliyor…';
-      fetch('/api/app/basvuru', {
+      fetch('/api/basvuru', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -451,7 +453,7 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (status) status.textContent = 'Gönderiliyor…';
-        fetch('/api/app/basvuru', {
+        fetch('/api/basvuru', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -502,7 +504,7 @@
       var note = (form.message && form.message.value) ? String(form.message.value).trim() : '';
       var company = String(form.company.value || '').trim();
       if (note) company = company ? (company + ' — ' + note) : note;
-      fetch('/api/app/basvuru', {
+      fetch('/api/basvuru', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

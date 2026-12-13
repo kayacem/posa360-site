@@ -9,6 +9,7 @@ const {
 const seo = require('./lib/seo');
 const { llmsTxt, llmsFullTxt } = require('./lib/llms');
 const telegram = require('../../lib/telegram-notify');
+const leads = require('./lib/leads');
 const { listPage, postPage } = require('./lib/blogRender');
 const {
   safeEqual, checkPassword, checkTotp, parseAllowIps, ipAllowed, limiter, securityHeaders,
@@ -34,6 +35,7 @@ if (!PASS_HASH && !PASS_PLAIN) {
 
 const app = express();
 const loginLimit = limiter(15 * 60 * 1000, 5, 30 * 60 * 1000);
+const leadLimit = limiter(60 * 60 * 1000, 5, 60 * 60 * 1000);
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
@@ -190,6 +192,23 @@ app.post('/cem/api/seo/reject/:id', requireCem, (req, res) => {
   catch (e) { res.status(400).json({ error: e.message }); }
 });
 
+app.get('/cem/api/basvurular', requireCem, (req, res) => {
+  try {
+    res.json({ leads: leads.list() });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.patch('/cem/api/basvurular/:id', requireCem, (req, res) => {
+  try {
+    leads.setStatus(req.params.id, String((req.body || {}).status || ''));
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
 app.get(['/cem', '/cem/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'cem', 'index.html'));
 });
@@ -224,6 +243,15 @@ app.get('/robots.txt', (req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml').send(seo.sitemapXml());
 });
+// Mağaza girişi: her mağazanın paneli kendi adresinde (ad.posa360.com/ps-admin).
+app.get('/giris', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'giris.html'));
+});
+// Eski adresler (eticaret.posa360.com motorundan kalan). nginx'teki posa360-musteri-login
+// include'u kaldırılınca bu yönlendirmeler devreye girer.
+app.get(['/login', '/musteri', '/musteri/login'], (req, res) => res.redirect(301, '/giris'));
+app.get('/musteri/basvuru', (req, res) => res.redirect(302, '/?paketler=1#paketler'));
+
 app.get('/eticaret', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'eticaret.html'));
 });
@@ -243,6 +271,41 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+
+async function notifyLead(row) {
+  try {
+    const { token, chat } = telegram.creds();
+    if (!token) return;
+    const id = await telegram.resolveChatId(token, chat);
+    if (!id) return;
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: id, text: leads.summary(row), disable_web_page_preview: true }),
+    });
+  } catch (e) {
+    console.error('basvuru telegram', e.message);
+  }
+}
+
+// Paket / altyapı geçişi / mobil uygulama formları. /api/app/basvuru eski adres:
+// nginx include kaldırılana kadar oraya gelen istek eski motora gider, sonra buraya.
+app.post(['/api/basvuru', '/api/app/basvuru'], (req, res) => {
+  const ip = clientIp(req);
+  if (leadLimit(ip).blocked) {
+    return res.status(429).json({ error: 'Çok fazla deneme. Bir saat sonra tekrar deneyin ya da WhatsApp\'tan yazın.' });
+  }
+  const v = leads.validate(req.body);
+  if (v.error) return res.status(400).json({ error: v.error });
+  try {
+    const out = leads.add(v.data, ip);
+    notifyLead({ ...v.data, ...out });
+    res.status(201).json({ ok: true, ref: out.ref });
+  } catch (e) {
+    console.error('basvuru', e.message);
+    res.status(500).json({ error: 'Başvuru alınamadı, WhatsApp\'tan yazabilirsiniz.' });
+  }
+});
 
 app.listen(PORT, () => {
   try { seo.reapplyApplied(); } catch (e) { console.error('seo reapply', e.message); }

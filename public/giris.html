@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mağaza girişi — Posa 360</title>
+  <meta name="description" content="Posa E-ticaret mağaza paneline giriş. Mağaza adresinizi yazın, panelinize geçin.">
+  <link rel="canonical" href="https://posa360.com/giris">
+  <meta name="robots" content="noindex,follow">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/logo-posa360-icon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>document.documentElement.className+=" js"</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261126b">
+  <link rel="stylesheet" href="legal.css?v=20261126b">
+  <script src="site.js" defer></script>
+  <style>
+    .giris-form { display: grid; gap: 12px; max-width: 460px; margin: 20px 0 8px; }
+    .giris-form label { font-weight: 600; }
+    .giris-row { display: flex; align-items: center; border: 1px solid #d6dbea; border-radius: 12px; overflow: hidden; background: #fff; }
+    .giris-row input { flex: 1; min-width: 0; border: 0; padding: 14px; font: inherit; outline: none; }
+    .giris-row span { padding: 0 14px; color: #6b7280; white-space: nowrap; }
+    .giris-form button { justify-self: start; border: 0; cursor: pointer; }
+    .giris-err { color: #c0392b; min-height: 1.2em; margin: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <header>
+    <a class="brand" href="/" aria-label="Posa 360 ana sayfa">
+      <img class="brand-mark" src="/logo-posa360-icon.png" alt="" width="34" height="38">
+      <span class="brand-text">Posa<b>360</b></span>
+    </a>
+    <button class="nav-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menüyü aç"><span class="bars"></span></button>
+    <nav id="site-nav" class="collapsible" aria-label="Ana menü">
+      <a href="/">Ana sayfa</a>
+      <a href="/eticaret">E-ticaret</a>
+      <a class="nav-cta" href="https://wa.me/905535469948?text=Merhaba%2C%20Posa%20360%20destek" target="_blank" rel="noopener">Destek</a>
+    </nav>
+  </header>
+  <main class="legal" id="icerik">
+    <div class="legal-body">
+      <h1>Mağaza girişi</h1>
+      <p>Her mağazanın paneli kendi adresinde açılır. Mağaza adresinizi yazın, giriş ekranına geçelim.</p>
+      <form class="giris-form" id="giris-form" novalidate>
+        <label for="giris-adres">Mağaza adresi</label>
+        <div class="giris-row">
+          <input id="giris-adres" name="adres" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="magazam" required>
+          <span id="giris-ek">.posa360.com</span>
+        </div>
+        <p class="giris-err" id="giris-err" role="alert"></p>
+        <button class="btn-primary" type="submit">Panele git</button>
+      </form>
+      <p class="muted">Kendi alan adınızı bağladıysanız onu da yazabilirsiniz (örneğin www.magazam.com).</p>
+      <p>Henüz mağazanız yok mu? <a href="https://kayit.posa360.com">Ücretsiz mağaza açın</a>.</p>
+    </div>
+  </main>
+  <script>
+  (function () {
+    var form = document.getElementById('giris-form');
+    var input = document.getElementById('giris-adres');
+    var ek = document.getElementById('giris-ek');
+    var err = document.getElementById('giris-err');
+    var SUB = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+    var HOST = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+    function host(v) {
+      v = String(v || '').trim().toLowerCase()
+        .replace(/^https?:\/\//, '').replace(/[\/?#].*$/, '').replace(/\.$/, '');
+      if (!v) return null;
+      if (v.indexOf('.') < 0) return SUB.test(v) ? v + '.posa360.com' : null;
+      return HOST.test(v) ? v : null;
+    }
+    input.addEventListener('input', function () {
+      ek.hidden = input.value.indexOf('.') >= 0;
+      err.textContent = '';
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var h = host(input.value);
+      if (!h) { err.textContent = 'Adres geçersiz. Örnek: magazam ya da www.magazam.com'; return; }
+      location.href = 'https://' + h + '/ps-admin';
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -491,6 +491,43 @@
     }
   })();
 
+  /* ---- Mobil uygulama talebi ---- */
+  (function () {
+    var form = document.getElementById('mobil-form');
+    var status = document.getElementById('mobil-status');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (status) status.textContent = 'Gönderiliyor…';
+      var note = (form.message && form.message.value) ? String(form.message.value).trim() : '';
+      var company = String(form.company.value || '').trim();
+      if (note) company = company ? (company + ' — ' + note) : note;
+      fetch('/api/app/basvuru', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.value,
+          company: company,
+          email: form.email.value,
+          phone: form.phone.value,
+          plan: 'mobil',
+          billing: 'monthly',
+          paymentMethod: 'havale',
+          paid: false,
+        }),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (!x.ok) throw new Error(x.d.error || 'Talep alınamadı');
+          if (status) status.textContent = 'Talebiniz alındı. Sizi arayıp kapsamı birlikte netleştiririz.';
+          form.reset();
+        })
+        .catch(function (err) {
+          if (status) status.textContent = err.message || 'Talep alınamadı';
+        });
+    });
+  })();
+
   /* ---- Akordeon (yumuşak aç/kapa) ---- */
   if (!reduce && Element.prototype.animate) {
     $$('details.acc').forEach(function (dt) {

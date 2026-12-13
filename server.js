@@ -202,6 +202,9 @@ app.get('/sitemap.xml', (req, res) => {
 app.get(['/eticaret', '/eticaret/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'eticaret.html'));
 });
+app.get(['/mobil', '/mobil/', '/mobil-uygulama', '/mobil-uygulama/'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'mobil.html'));
+});
 app.get(['/blog', '/blog/'], (req, res) => {
   res.type('html').send(listPage());
 });

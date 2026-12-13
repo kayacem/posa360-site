@@ -221,6 +221,12 @@ const CANONICAL_PATHS = {
   '/eticaret/': '/eticaret',
   '/blog/': '/blog',
   '/index.html': '/',
+  '/abonelik-sozlesmesi/': '/abonelik-sozlesmesi',
+  '/kvkk-aydinlatma/': '/kvkk-aydinlatma',
+  '/kullanim-kosullari': '/abonelik-sozlesmesi',
+  '/kullanim-kosullari/': '/abonelik-sozlesmesi',
+  '/kvkk': '/kvkk-aydinlatma',
+  '/kvkk/': '/kvkk-aydinlatma',
 };
 // Express varsayılanda sondaki "/" farkını görmezden gelir; bu yüzden yol birebir karşılaştırılır.
 app.use((req, res, next) => {
@@ -257,6 +263,12 @@ app.get('/eticaret', (req, res) => {
 });
 app.get('/mobil', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'mobil.html'));
+});
+app.get('/abonelik-sozlesmesi', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'abonelik-sozlesmesi.html'));
+});
+app.get('/kvkk-aydinlatma', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'kvkk-aydinlatma.html'));
 });
 app.get('/blog', (req, res) => {
   res.type('html').send(listPage());

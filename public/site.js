@@ -360,16 +360,24 @@
         b.setAttribute('aria-pressed', b.getAttribute('data-bill') === mode ? 'true' : 'false');
       });
     }
+    // Start, Grow ve Advanced kendi kendine kayıt: kayit.posa360.com sihirbazında mağaza hemen açılır
+    // (Grow/Advanced 14 gün deneme). Enterprise ve geçiş için teklif formu kalır.
+    var SIGNUP = 'https://kayit.posa360.com/';
+    var selfServe = { ucretsiz: 'start', baslangic: 'grow', posa360: 'grow', profesyonel: 'advanced' };
+    function signupUrl(slug) {
+      var mode = box.getAttribute('data-billing') === 'yearly' ? 'yearly' : 'monthly';
+      return SIGNUP + '?paket=' + selfServe[slug] + '&donem=' + mode;
+    }
     function pick(slug) {
-      // Ücretsiz paket formsuz: kayıt sayfasında mağaza hemen açılır (ad.posa360.com).
-      if (slug === 'ucretsiz') { location.href = 'https://kayit.posa360.com'; return; }
-      if (!names[slug]) slug = 'baslangic';
+      if (selfServe[slug]) { location.href = signupUrl(slug); return true; }
+      if (!names[slug]) slug = 'kurumsal';
       planInput.value = slug;
       planAdi.textContent = names[slug];
       $$('.pk-card', box).forEach(function (c) {
         c.classList.toggle('on', c.getAttribute('data-slug') === slug);
       });
       form.hidden = false;
+      return false;
     }
     box.addEventListener('click', function (e) {
       var more = e.target.closest('[data-more]');
@@ -393,13 +401,13 @@
       var btn = e.target.closest('[data-plan]');
       if (!btn) return;
       e.preventDefault();
-      pick(btn.getAttribute('data-plan'));
+      if (pick(btn.getAttribute('data-plan'))) return;
       form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     });
-    var q = new URLSearchParams(location.search).get('plan');
-    if (q) pick(q);
     var bq = new URLSearchParams(location.search).get('billing');
     if (bq) setBilling(bq);
+    var q = new URLSearchParams(location.search).get('plan');
+    if (q) pick(q);
     if (location.hash === '#paketler' || new URLSearchParams(location.search).has('paketler')) {
       box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }

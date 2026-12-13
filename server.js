@@ -7,6 +7,7 @@ const {
   adisyonPaymentDetail, attachAdisyonInvoice, adisyonInvoiceFile,
 } = require('./lib/catalog');
 const seo = require('./lib/seo');
+const { llmsTxt, llmsFullTxt } = require('./lib/llms');
 const telegram = require('../../lib/telegram-notify');
 const { listPage, postPage } = require('./lib/blogRender');
 const {
@@ -193,19 +194,43 @@ app.get(['/cem', '/cem/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'cem', 'index.html'));
 });
 
+// Tek adres kuralı: aynı sayfanın kopya adresleri kalıcı olarak asıl adrese yönlenir.
+const CANONICAL_PATHS = {
+  '/mobil/': '/mobil',
+  '/mobil-uygulama': '/mobil',
+  '/mobil-uygulama/': '/mobil',
+  '/eticaret/': '/eticaret',
+  '/blog/': '/blog',
+  '/index.html': '/',
+};
+// Express varsayılanda sondaki "/" farkını görmezden gelir; bu yüzden yol birebir karşılaştırılır.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const to = Object.prototype.hasOwnProperty.call(CANONICAL_PATHS, req.path) ? CANONICAL_PATHS[req.path] : null;
+  if (!to) return next();
+  const q = req.originalUrl.indexOf('?');
+  return res.redirect(301, to + (q >= 0 ? req.originalUrl.slice(q) : ''));
+});
+
+app.get('/llms.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(llmsTxt());
+});
+app.get('/llms-full.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(llmsFullTxt());
+});
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(seo.robotsTxt());
 });
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml').send(seo.sitemapXml());
 });
-app.get(['/eticaret', '/eticaret/'], (req, res) => {
+app.get('/eticaret', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'eticaret.html'));
 });
-app.get(['/mobil', '/mobil/', '/mobil-uygulama', '/mobil-uygulama/'], (req, res) => {
+app.get('/mobil', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'mobil.html'));
 });
-app.get(['/blog', '/blog/'], (req, res) => {
+app.get('/blog', (req, res) => {
   res.type('html').send(listPage());
 });
 app.get('/blog/:slug', (req, res) => {

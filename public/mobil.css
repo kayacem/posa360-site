@@ -35,8 +35,9 @@
 @keyframes mx-drift-c { to { transform: translate(70px, -50px) scale(1.15); } }
 
 .mx-hero-copy { position: relative; z-index: 2; }
-.mx-crumb { display: flex; gap: 8px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); margin-bottom: 18px; }
-.mx-crumb a:hover { color: #fff; }
+.mx-crumb { display: flex; justify-content: flex-start; gap: 8px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); margin-bottom: 18px; }
+.mx-crumb a { padding: 0; border-radius: 0; }
+.mx-crumb a:hover { color: #fff; background: none; }
 .mx-pill {
   display: inline-flex; align-items: center; gap: 9px;
   padding: 7px 14px; border-radius: 999px;

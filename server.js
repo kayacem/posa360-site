@@ -275,6 +275,10 @@ app.get('/blog', (req, res) => {
 });
 app.get('/blog/:slug', (req, res) => {
   const html = postPage(req.params.slug);
+  // Yayından kalkan (gizli ürün) yazıları blog listesine yönlendir.
+  if (!html && require('./lib/blogPosts').POSTS.some((p) => p.slug === req.params.slug)) {
+    return res.redirect(301, '/blog');
+  }
   if (!html) return res.status(404).type('html').send('<h1>Yazı bulunamadı</h1>');
   res.type('html').send(html);
 });

@@ -1,6 +1,7 @@
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
+const fs = require('fs');
 const {
   overview, allCustomers, allPayments, products, updateCustomer,
   menuPaymentDetail, attachMenuInvoice, menuInvoiceFile,
@@ -11,6 +12,15 @@ const { llmsTxt, llmsFullTxt } = require('./lib/llms');
 const telegram = require('../../lib/telegram-notify');
 const leads = require('./lib/leads');
 const { listPage, postPage } = require('./lib/blogRender');
+const fiyat = require('./lib/fiyat');
+
+// Fiyat yer tutucularını ({{fiyat:...}}) tek kaynaktan doldurarak HTML gönderir.
+function sendHtml(res, abs) {
+  fs.readFile(abs, 'utf8', (err, html) => {
+    if (err) return res.status(404).type('html').send('<h1>Sayfa bulunamadı</h1>');
+    res.type('html').send(fiyat.render(html));
+  });
+}
 const {
   safeEqual, checkPassword, checkTotp, parseAllowIps, ipAllowed, limiter, securityHeaders,
 } = require('./lib/security');
@@ -238,10 +248,10 @@ app.use((req, res, next) => {
 });
 
 app.get('/llms.txt', (req, res) => {
-  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(llmsTxt());
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(fiyat.render(llmsTxt()));
 });
 app.get('/llms-full.txt', (req, res) => {
-  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(llmsFullTxt());
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(fiyat.render(llmsFullTxt()));
 });
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(seo.robotsTxt());
@@ -251,7 +261,7 @@ app.get('/sitemap.xml', (req, res) => {
 });
 // Mağaza girişi: her mağazanın paneli kendi adresinde (ad.posa360.com/ps-admin).
 app.get('/giris', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'giris.html'));
+  sendHtml(res, path.join(__dirname, 'public', 'giris.html'));
 });
 // Eski adresler (eticaret.posa360.com motorundan kalan). nginx'teki posa360-musteri-login
 // include'u kaldırılınca bu yönlendirmeler devreye girer.
@@ -259,19 +269,19 @@ app.get(['/login', '/musteri', '/musteri/login'], (req, res) => res.redirect(301
 app.get('/musteri/basvuru', (req, res) => res.redirect(302, '/?paketler=1#paketler'));
 
 app.get('/eticaret', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'eticaret.html'));
+  sendHtml(res, path.join(__dirname, 'public', 'eticaret.html'));
 });
 app.get('/mobil', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'mobil.html'));
+  sendHtml(res, path.join(__dirname, 'public', 'mobil.html'));
 });
 app.get('/abonelik-sozlesmesi', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'abonelik-sozlesmesi.html'));
+  sendHtml(res, path.join(__dirname, 'public', 'abonelik-sozlesmesi.html'));
 });
 app.get('/kvkk-aydinlatma', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'kvkk-aydinlatma.html'));
+  sendHtml(res, path.join(__dirname, 'public', 'kvkk-aydinlatma.html'));
 });
 app.get('/blog', (req, res) => {
-  res.type('html').send(listPage());
+  res.type('html').send(fiyat.render(listPage()));
 });
 app.get('/blog/:slug', (req, res) => {
   const html = postPage(req.params.slug);
@@ -280,11 +290,17 @@ app.get('/blog/:slug', (req, res) => {
     return res.redirect(301, '/blog');
   }
   if (!html) return res.status(404).type('html').send('<h1>Yazı bulunamadı</h1>');
-  res.type('html').send(html);
+  res.type('html').send(fiyat.render(html));
 });
 
+// Kök dizindeki .html dosyaları fiyat yer tutucularıyla doldurulur.
+app.get(/^\/[a-z0-9-]+\.html$/, (req, res, next) => {
+  const abs = path.join(__dirname, 'public', req.path.slice(1));
+  if (!fs.existsSync(abs)) return next();
+  sendHtml(res, abs);
+});
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/', (req, res) => sendHtml(res, path.join(__dirname, 'public', 'index.html')));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 

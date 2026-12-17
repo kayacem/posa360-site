@@ -1,0 +1,9 @@
+[Unit]
+Description=/opt/posa/fiyatlar.json değişince posa-fiyat.service çalışır
+
+[Path]
+PathChanged=/opt/posa/fiyatlar.json
+Unit=posa-fiyat.service
+
+[Install]
+WantedBy=multi-user.target

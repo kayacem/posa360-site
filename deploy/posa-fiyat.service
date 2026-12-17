@@ -1,0 +1,6 @@
+[Unit]
+Description=Posa 360 fiyatlarını tek kaynaktan yay (/opt/posa/fiyatlar.json)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /opt/posa/apps/posa360/scripts/fiyat-yay.js
